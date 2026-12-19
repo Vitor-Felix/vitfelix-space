@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miudinha (Godot 4.7.1) - Vitor Felix</title>
+
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Miudinha — Protótipo 2D de Cordel no Godot</h1>
+</header>
+
+<nav>
+    <a href="../../index.html">Home</a> |
+    <a href="../../blog.html">Blog</a>
+</nav>
+
+<main>
+
+<h2>Visão Geral e Conceito</h2>
+<p>Projeto pessoal e descompromissado em 2D inspirado na estética da <strong>literatura de cordel</strong> (xilogravura, traços pretos marcantes, fundo bege/papel antigo como <code>#F4EBD0</code>, versos em sextilhas e trilha com sanfona, triângulo e zabumba) e na atmosfera do interior do Nordeste.</p>
+<p>A perspectiva definida é <strong>RPG Top-Down</strong> (visão de cima, estilo <em>Pokémon</em> de Game Boy e movimentação em mapa estilo <em>Stardew Valley</em>), onde o fundo representa o chão e não há gravidade puxando o personagem para baixo. O escopo inicial ("Miudinha") é uma rua central que concentra comércio, convivência e festas como São João, com fachadas de casas grudadas ao norte e ao sul (igreja, bar, padaria, banco, residências), floresta de cactos a oeste e rio a leste, deixando áreas rurais, casarões, fazendas, bosques e desertos para etapas futuras.</p>
+
+<hr />
+
+<h2>Pensieve</h2>
+<p>Um jogo 2D roda como um <strong>loop contínuo</strong>, organizado por <strong>árvore de objetos visuais e físicos</strong> e com <strong>estado atualizado a cada passo</strong>.</p>
+<ul>
+<li><strong>Cenas (<code>.tscn</code>) e Nós (<code>Node</code>):</strong> Em vez de separar tudo em camadas rígidas de aplicação (como telas, serviços e dados), o jogo é composto por uma árvore hierárquica de nós especializados onde cada um cumpre um papel claro (renderizar, mover, colidir, tocar som). Uma cena pode representar um componente reutilizável (como o jogador ou um obstáculo) ou um cenário inteiro (como a rua da cidade).</li>
+<li><strong>Ciclo de vida e loop de física:</strong> Em vez de esperar por um evento externo ou requisição isolada, a engine executa funções de ciclo de vida continuamente. <code>_physics_process(_delta)</code> roda em passos fixos de física, sendo o lugar ideal para ler entradas do teclado e aplicar deslocamentos de forma estável, sem depender de oscilações na taxa de quadros (FPS).</li>
+<li><strong>Física vs. Aparência:</strong> O comportamento físico e o desenho na tela são separados. Um nó de corpo (como <code>CharacterBody2D</code> para entidades controladas/móveis ou <code>StaticBody2D</code> para obstáculos fixos) trabalha junto com uma forma geométrica (<code>CollisionShape2D</code>) para definir onde há contato, enquanto o nó visual (como <code>Sprite2D</code>) cuida apenas do que aparece na tela.</li>
+</ul>
+
+<hr />
+
+<h2>Ambiente Linux (Ubuntu 24) e Setup do Godot 4.7.1</h2>
+<ul>
+<li><strong>Sistema e Repositório:</strong> Desenvolvido no <strong>Ubuntu 24</strong>, com repositório Git inicializado (<code>README.md</code> e <code>.gitignore</code> padrão para Godot) antes de criar o projeto dentro da pasta do repositório.</li>
+<li><strong>Executável e Atalhos no Linux:</strong> O Godot vem como binário único (<code>Godot_v4.7.1-stable_linux.x86_64</code>). Após extrair o <code>.zip</code>, é preciso permissão de execução (<code>chmod +x</code>). Para abrir de qualquer lugar no terminal, move-se o binário para <code>~/.local/bin/godot</code> (cuidando para não deixar subpastas extras com nome trocado ou o nome longo original) e adiciona-se um <code>alias godot='~/.local/bin/godot'</code> no <code>~/.bashrc</code>, aplicando com <code>source ~/.bashrc</code>. Também é possível criar um lançador <code>.desktop</code> em <code>~/.local/share/applications/</code> e colocar um ícone em <code>~/.local/share/icons/</code> para aparecer na busca do sistema.</li>
+<li><strong>Project Manager e Renderer:</strong> Ao abrir o Godot, entra-se primeiro no <em>Project Manager</em> (gerenciador de projetos) e só depois no editor. Para um 2D simples e leve no Linux, o renderer <strong>Compatibility</strong> é uma escolha direta e adequada.</li>
+</ul>
+
+<hr />
+
+<h2>GDScript vs. Python Puro no Godot</h2>
+<ul>
+<li><strong>GDScript (caminho recomendado):</strong> Linguagem nativa do Godot com sintaxe muito próxima de Python (indentação significativa, sem ponto e vírgula, <code>func</code> no lugar de <code>def</code>, tipagem opcional/dinâmica). Integra-se diretamente aos nós e recursos da engine sem ponte externa, tem ótima documentação e facilita achar respostas.</li>
+<li><strong>Python via GDExtension:</strong> Projetos como <code>py4godot</code> ou <code>godot-python</code> permitem usar Python, mas adicionam configuração extra, dependência de extensão de terceiros e possíveis atritos de empacotamento/exportação para um protótipo simples.</li>
+</ul>
+
+<hr />
+
+<h2>O Que Foi Construído e Conceitos Práticos</h2>
+<ol>
+<li><strong>Editor 2D e Cena Raiz (<code>mundo.tscn</code>):</strong> O editor pode abrir na perspectiva 3D; alterna-se para a aba <strong>2D</strong> no topo, cria-se uma <strong>2D Scene</strong> (<code>Node2D</code>), renomeia-se para <code>Mundo</code> e salva-se como <code>mundo.tscn</code>.</li>
+<li><strong>Cor de Fundo:</strong> Em <em>Project Settings &gt; Rendering &gt; Environment &gt; Default Clear Color</em>, altera-se a cor padrão de limpeza de tela para um tom bege/creme de papel (<code>#f4ebd0</code>).</li>
+<li><strong>Personagem Placeholder e Execução (F5):</strong> Criado <code>Jogador</code> como <code>CharacterBody2D</code> com filho <code>Sprite2D</code> usando <code>icon.svg</code> como imagem temporária inicial. Rodar com <strong>F5</strong> executa a cena principal (e na primeira vez pede para escolher/confirmar a cena via <em>Select Current</em>).</li>
+<li><strong>Movimentação Top-Down em 4 Direções:</strong> O template padrão de <code>CharacterBody2D</code> vem voltado a plataforma (com gravidade e pulo), o que fazia o personagem cair indefinidamente quando não havia "chão" abaixo dele na visão de cima. Foi substituído por movimento top-down em <code>_physics_process(_delta)</code>:
+<pre><code>extends CharacterBody2D
+
+const SPEED = 200.0
+
+func _physics_process(_delta):
+	var direction = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if direction != Vector2.ZERO:
+		velocity = direction * SPEED
+	else:
+		velocity = Vector2.ZERO
+	move_and_slide()
+</code></pre>
+<code>Input.get_vector(...)</code> lê os eixos de entrada configurados (setas/WASD por padrão) e já normaliza vetores diagonais para não andar mais rápido na diagonal; <code>move_and_slide()</code> aplica o deslocamento usando a velocidade configurada e lida com deslizamento ao encostar em corpos físicos. O <code>StaticBody2D</code> de piso horizontal antigo foi removido porque, no top-down, o plano inteiro é o chão.</li>
+<li><strong>Tentativa Inicial de Limites da Rua:</strong> Criado <code>LimitesMapa</code> (<code>StaticBody2D</code>, corpo estático que não se move sozinho, usado para paredes/obstáculos) com <code>CollisionShape2D</code> usando <code>RectangleShape2D</code> para delimitar norte e sul.</li>
+</ol>
+
+<hr />
+
+<h2>Onde Travamos e Por Quê (Diagnóstico de Colisão)</h2>
+<p>Mesmo com os retângulos de colisão posicionados em <code>LimitesMapa</code>, o <code>Jogador</code> continuava atravessando tudo porque <strong>o próprio <code>Jogador</code> ainda não tinha um <code>CollisionShape2D</code> filho</strong> com uma forma (<code>RectangleShape2D</code> ou <code>CircleShape2D</code>). Na física do Godot, um corpo sem forma de colisão não possui área física para colidir com outros corpos.</p>
+<pre><code>Mundo
+ ├── Jogador (CharacterBody2D)
+ │     ├── Sprite2D
+ │     └── CollisionShape2D  &lt;-- faltava adicionar aqui + definir Shape
+ └── LimitesMapa (StaticBody2D)
+       ├── CollisionShape2D (Norte)
+       └── CollisionShape2D2 (Sul)
+</code></pre>
+
+<hr />
+
+<h2>Roteiro para Retomar Depois</h2>
+<ul>
+<li>Adicionar <code>CollisionShape2D</code> ao <code>Jogador</code>, atribuir um shape no <em>Inspector</em> e validar o bloqueio contra os limites norte e sul da rua.</li>
+<li>Fechar o retângulo básico da rua (limites norte/sul e bloqueios provisórios a oeste e leste) e testar a sensação de caminhada.</li>
+<li>Trazer artes/referências de xilogravura (fachadas, cactos, rio) e evoluir para sprites direcionais, colisão em objetos do cenário e interações/diálogos em sextilhas.</li>
+</ul>
+
+</main>
+
+<footer>
+    <p>© 2026 Vitor Felix ☕</p>
+</footer>
+
+</div>
+
+</body>
+</html>
